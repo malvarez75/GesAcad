@@ -82,19 +82,20 @@ class registro_coordinacion extends sources
 							 <div id='col6' style='width:3%'><img src='img/prog.png' width='20' height='20' title='Señale un registro para Contrato'></div>";
 			}
 			if(($coo=="1")||($portal=="convivencia")||($_SESSION['rec']=='1')){
-				$texto.="<div id='col8' style='width:3%'><img src='img/listados.png' width='20' height='20' title='Señale un registro para Observaciones'></div>";
+				$texto.="<div id='col7' style='width:3%'><img src='img/listados.png' width='20' height='20' title='Señale un registro para Observaciones'></div>";
 				if($coo=="1"){
-					$texto.="<div id='col9' style='width:3%'><img src='img/autoriza.png' width='20' height='20' title='Señale un registro para Autorizar a Modificar Notas'></div>";
+					$texto.="<div id='col8' style='width:3%'><img src='img/autoriza.png' width='20' height='20' title='Señale un registro para Autorizar a Modificar Notas'></div>";
 				}
 			}
 			if($portal!="convivencia"){
 				if((($_SESSION['categoria']=="empleados") and ($_SESSION['tip']=='0'))||($_SESSION['coo']=='1')||($_SESSION['categoria']=='Administrador')){
-					$texto.="<div id='col10' style='width:3%'><img src='img/jefe.png' width='20' height='20' title='Señale un registro para Matriculas'></div>";
+					$texto.="<div id='col9' style='width:3%'><img src='img/jefe.png' width='20' height='20' title='Señale un registro para Matriculas'></div>";
 				}
 				if((($_SESSION['categoria']=="empleados") and ($_SESSION['tip']=='0'))||($_SESSION['coo']=='1')||($_SESSION['categoria']=='Administrador')){
-					$texto.="<div id='col11' style='width:3%'><img src='img/eliminar.png' width='20' height='20' title='Señale un registro para Eliminar'></div>";
+					$texto.="<div id='col10' style='width:3%'><img src='img/eliminar.png' width='20' height='20' title='Señale un registro para Eliminar'></div>";
 				}
 			}
+			$texto.="<div id='col11' style='width:3%'><img src='img/carpeta.png' width='20' height='20' title='Señale un registro para ingresar a la Carpeta Virtual'></div>";
 			$texto.="</li>";
 			
 			$pag=$obj_fun->encrypt($portal.'_maestros_editar');
@@ -103,6 +104,7 @@ class registro_coordinacion extends sources
 			$pag4=$obj_fun->encrypt($portal.'_maestros_contrato');
 			$pag5=$obj_fun->encrypt($portal.'_maestros_observaciones');
 			$pag6=$obj_fun->encrypt($portal.'_maestros_asignar_matriculas');
+			$pag7=$obj_fun->encrypt($portal.'_maestros_carpeta');
 
 			$men='ELIMINAR';
 			
@@ -120,7 +122,7 @@ class registro_coordinacion extends sources
 			$obj_bd2 = new data();
 
 			$fila=0;
-	        $tot_ti=7;
+	        $tot_ti=8;
 			while ($i<=$obj_bd->numregistros)
 			{
 				$registro = $obj_bd->bd_extraer();
@@ -153,7 +155,8 @@ class registro_coordinacion extends sources
 					$registro2 = $obj_bd2->bd_extraer();
 					$act_dat=$registro2["act_dat"];
 				}
-				$texto.="<li onmouseover='mostrar_imagenes_listado(&quot;$fila&quot;,&quot;$tot_ti&quot;)' onmouseout='ocultar_imagenes_listado(&quot;$fila&quot;,&quot;$tot_ti&quot;)'>
+				$texto.="
+						<li onmouseover='mostrar_imagenes_listado(&quot;$fila&quot;,&quot;$tot_ti&quot;)' onmouseout='ocultar_imagenes_listado(&quot;$fila&quot;,&quot;$tot_ti&quot;)'>
 							 <div ";if(!$fondo){$texto.="id='fila'";}else{$texto.="id='fila1'";}$texto.="";if($tie_usu==""){$texto.=" style='background:#FFFF97;'";}$texto.=">
 							 <div id='col1' style='width:3%'>";if($tie_usu!=""){$texto.="<img src='img/chulito.png' width='20' height='20' title='Registrado'>";}$texto.="</div>
 							 <div id='col2' style='width:3%'>";if($act_dat!=""){$texto.="<img src='img/estrella.png' width='20' height='20' title='Actualizó datos'>";}$texto.="</div>
@@ -166,7 +169,7 @@ class registro_coordinacion extends sources
 				if(($coo=="1")||($portal=="convivencia")||($_SESSION['rec']=='1')){
 					$texto.="<div id='col7' style='width:3%'><a href='page.php?p=$pag5&c=$cedenc'><img id='icono_listado".$fila."_2' style='visibility : hidden;' class='ocultar' src='img/listados.png' width='20' height='20' title='Observaciones'></a></div>";
 					if($coo=="1"){
-						$texto.="<div id='col7' style='width:3%'><a href='page.php?p=$pag3&c=$cedenc'><img ".$clase_autorizado." src='img/autoriza.png' width='20' height='20' ></a></div>";
+						$texto.="<div id='col8' style='width:3%'><a href='page.php?p=$pag3&c=$cedenc'><img ".$clase_autorizado." src='img/autoriza.png' width='20' height='20' ></a></div>";
 					}
 				}
 				if($portal!="convivencia"){
@@ -177,6 +180,7 @@ class registro_coordinacion extends sources
 						$texto.="<div id='col10' style='width:3%'><a href='#' onclick='javascript:confirmar_accion(&quot;$men&quot;,&quot;$pag2&quot;,&quot;$cedenc&quot;)'><img id='icono_listado".$fila."_5' style='visibility : hidden;' class='ocultar' src='img/eliminar.png' width='20' height='20' title='Eliminar registro'></a></div>";
 					}
 				}
+				$texto.="		<div id='col11' style='width:3%'><a href='page.php?p=$pag7&c=$cedenc'><img id='icono_listado".$fila."_6' style='visibility : hidden;' class='ocultar' src='img/carpeta.png' width='20' height='20' title='Carpeta Virtual'></a></div>";
 				$texto.="	</div>
 						 </li>";
 				$i+=1;
@@ -1456,6 +1460,140 @@ class registro_coordinacion extends sources
 		print "<script>alert('".$texto."')</script>";
 		$pag=$portal.'_maestros';
 		print "<script>window.location='page.php?p=".$obj_fun->encrypt($pag)."'</script>";		
+	}
+
+	function coordinacion_maestros_carpeta(){
+		date_default_timezone_set("America/Bogota");
+		$hor=date('H:i', time());
+		$fec=date('Y-m-d', time());
+
+		$obj_fun= new functions();
+		$pag=$obj_fun->encrypt("coordinacion_maestros");
+
+		
+
+		$ced=$obj_fun->decrypt($_REQUEST['c']);
+		$obj_bd = new data();
+		$obj_bd1 = new data();
+		
+		$obj_bd1->bd_base_gen();
+
+		$texto="
+			<div id='encabezado'><h2>Carpeta Virtual del Personal Pedagógico * $ced *</h2></div>";
+
+		$obj_bd->bd_consultar("Select * from m02t where (ced_pro=".$ced.")");
+		if ($obj_bd->numregistros > 0)
+		{
+			$registro = $obj_bd->bd_extraer();
+			$ape1=$registro["ape_pro"];
+			$nom1=$registro["nom_pro"];
+			$cor_pro=$registro["cor_pro"];
+
+			$tip_doc=$registro["tip_doc"];
+			$obj_bd1->bd_consultar("SELECT * FROM m25t where (cod='$tip_doc')","no");
+			if ($obj_bd1->numregistros > 0){
+				$reg_tip_doc = $obj_bd1->bd_extraer();
+				$tip_doc = $reg_tip_doc['des'];
+			}
+			$fec_nac=$registro["fec_nac"];
+			$texto.="
+				
+				<div id='formulario'>
+					<ul>
+						<li style='display: inline-block; width: 22%'>
+							<label>Cédula:</label>
+							<input type='text' readonly value='$ced'>
+						</li>
+						<li style='display: inline-block; width: 42%'>
+							<label>Nombre:</label>
+							<input type='text' readonly value='".$ape1." ".$nom1."'>
+						</li>
+						<li style='display: inline-block; width: 32%'>
+							<label>Correo:</label>
+							<input type='text' readonly value='$cor_pro'>
+						</li>
+					</ul>
+				</div>";
+
+			$texto.="
+				<div style='vertical-align: top;'>
+					<div class='contenedor_carpetas' style='display:inline-block;'>";
+
+			$directorio = str_replace(
+			    ['á', 'é', 'í', 'ó', 'ú', 'ñ','Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ', ' '],
+			    ['a', 'e', 'i', 'o', 'u', 'n','A', 'E', 'I', 'O', 'U', 'N', '_'],
+			    $ced
+			);		
+			$carpeta = "uploads/".$_SESSION['ie'];
+			if(!file_exists($carpeta)){
+				mkdir($carpeta);
+			}
+
+			$carpeta = "uploads/".$_SESSION['ie']."/pedagogico";
+			if(!file_exists($carpeta)){
+				mkdir($carpeta);
+			}
+
+			$carpeta1 = "uploads/".$_SESSION['ie']."/pedagogico/".$ced;
+			if(!file_exists($carpeta1)){
+				mkdir($carpeta1);
+			}
+
+			$nombre_carpeta = str_replace("/","_",$carpeta."/".$directorio);
+			//$nombre_carpeta = "root";
+			$texto.="	<div style='border-bottom: 1px solid;'>
+							<i class='fas fa-folder-open' style='color: #E6A528;font-size: 15px;'></i>  ".$ape1." ".$nom1."
+							<a href='#' 
+								class='CarpetaAgregar' 
+								style='float: right; background: none;'
+								data-permisos_usuario='0' 
+								data-carpeta='".$carpeta."'
+								data-directorio='".$directorio."'
+								data-tipo='proceso'  
+								title='Agregar una Carpeta a ".$carpeta."'>
+
+								<i class='fas fa-folder-plus' style='color: #38C918;font-size: 15px;float: right;margin: 0 5px;'></i>
+							</a>
+						</div>
+						<div id='".$nombre_carpeta."' class='contenedor_carpetas_carpeta'>";
+			
+			require "consulta_div_carpeta.php";
+
+			$texto.=div_carpeta($carpeta."/".$directorio);
+			$texto.="	</div>
+					</div>";
+			$texto.="<div class='contenedor_carpetas_archivo' id='vistaArchivoCarpetas' style='display:inline-block;margin: 0 5px;'>";
+				
+			$texto.="</div>
+				</div>";
+			$texto.="
+				<div id='contenedor_car_archivo' class='contenedor_modal' style='visibility:hidden;'>
+					<div id='car_archivo' class='Modal_50'>
+						<div id='encabezado'><h2>CARGAR ARCHIVO</h2></div>
+						<div id='formulario'>
+							<form action='' method='post' name='frmcargarArchivoCarpetaEstudiante' enctype='multipart/form-data'>
+								<input type='hidden' id='txtdata_est' name='txtdata_est' value=''>
+								<ul>
+									<li>
+								        <label for='txtnom_doc_car'>Nombre de Documento:</label>
+								        <input type='text' name='txtnom_doc_car' id='txtnom_doc_car' value='' placeholder='Opcional'>
+								    </li>
+									<li>
+								        <label for='txtnom_arc_car'>Archivo:</label>
+								        <input type='file' name='txtnom_arc_car' id='txtnom_arc_car' accept='image/*,.pdf' required>
+								    </li>
+									<li>
+										<button type='button' class='bot_for' id='anterior' onclick='ocultar_modal(&quot;contenedor_car_archivo&quot;)'><i class='fas fa-times-circle'></i> Cancelar</button>
+										<button type='button' class='bot_for'onclick='SubirArchivoCarpeta()'><i class='fas fa-save'></i> Enviar</button>
+									</li>
+								</ul>
+							</form>
+						</div>
+					</div>
+				</div>";
+		}
+
+		return $texto;
 	}
 
 	function coordinacion_maestros_papelera($portal)

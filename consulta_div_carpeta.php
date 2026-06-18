@@ -46,7 +46,7 @@ function div_carpeta($carpeta, $usuarios = false){
 		}
 		$texto_div.="
 				<li style='margin-top: 5px;font-size: 12px; padding-left: 15px;' ";
-		if(($_SESSION['cargo']=='Administrador')||($_SESSION['cargo']=='Coordinador SGC')){
+		if(($_SESSION['cargo']=='Administrador')||($_SESSION['cargo']=='Coordinador SGC')||(($_SESSION['cargo']=='Secretaría Académica')&&(strpos($carpeta, "procesos")===false))){
 			$texto_div.="
 					draggable='true' 
 					ondragstart='start_archivo(event)' 

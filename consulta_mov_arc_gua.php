@@ -11,6 +11,11 @@ function sanitizePath($path) {
 
 $var_cp = explode(";", $_POST['cp']);
 
+@session_start();
+$nom_usu=$_SESSION['nom_usu'];
+
+date_default_timezone_set("America/Bogota");
+$fec=date('Y-m-d H:i:s', time());
 
 // Obtener datos del POST
 $carpeta_origen = sanitizePath($var_cp[0] ?? '');
@@ -50,6 +55,14 @@ if (rename($ruta_origen, $ruta_destino)) {
     $condicion = "nom='$archivo' and ubi='".addslashes($carpeta_origen)."'";
     $valores = "ubi='".addslashes($carpeta_destino)."'";
     $obj_bd->bd_modificar_cond('m60t',$valores,$condicion,"no");
+
+    $log = "[$fec, $nom_usu] archivo:".$archivo." origen:".$ruta_origen.", destino: ".$ruta_destino;
+    $log.="\n\n";
+    file_put_contents($carpeta_origen.'/log_mover_archivo.log', $log, FILE_APPEND);
+
+    $log = "[$fec, $nom_usu] archivo:".$archivo." origen:".$ruta_origen.", destino: ".$ruta_destino;
+    $log.="\n\n";
+    file_put_contents($carpeta_destino.'/log_mover_archivo.log', $log, FILE_APPEND);
 
     echo json_encode(['success' => true, 'message' => 'Archivo movido correctamente']);
 } else {

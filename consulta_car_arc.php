@@ -80,7 +80,7 @@ $obj_fun= new functions();
 			$response['id_carpeta'] = $carpeta."/".$directorio;
 			$response['directorio'] = $directorio;
 
-			$log = "[$fec, $nom_usu] archivo: ".$location;
+			$log = "[$fec, $nom_usu] cargar archivo: ".$location;
 			if(trim($nombre_documento)!=""){
 				$log .= ", origen: ".$nombre_archivo;
 			}

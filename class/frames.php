@@ -5249,7 +5249,19 @@ class frames extends sources
 					$obj_for = new registro_coordinacion();
 					$texto.=$obj_for->coordinacion_maestros_asignar_matriculas_desvincular('coordinacion');
 				}
-				break;	
+				break;
+			case 'coordinacion_maestros_carpeta':
+				if($nom=="")
+				{
+					$pag='index';
+					print "<script>window.location='page.php?p=".$obj_fun->encrypt($pag)."'</script>";
+				}
+				else
+				{
+					$obj_for = new registro_coordinacion();
+					$texto.=$obj_for->coordinacion_maestros_carpeta('coordinacion');
+				}
+				break;		
 			case 'coordinacion_maestros_papelera':
 				if($nom=="")
 				{

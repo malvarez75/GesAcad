@@ -329,8 +329,23 @@ class registro_secretaria extends sources
 			    ['á', 'é', 'í', 'ó', 'ú', 'ñ','Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ', ' '],
 			    ['a', 'e', 'i', 'o', 'u', 'n','A', 'E', 'I', 'O', 'U', 'N', '_'],
 			    $cod_est
-			);		
+			);
+
+			$carpeta = "uploads/".$_SESSION['ie'];
+			if(!file_exists($carpeta)){
+				mkdir($carpeta);
+			}
+
 			$carpeta = "uploads/".$_SESSION['ie']."/estudiantes";
+			if(!file_exists($carpeta)){
+				mkdir($carpeta);
+			}
+
+			$carpeta1 = "uploads/".$_SESSION['ie']."/estudiantes/".$cod_est;
+			if(!file_exists($carpeta1)){
+				mkdir($carpeta1);
+			}
+
 			$nombre_carpeta = str_replace("/","_",$carpeta."/".$directorio);
 			//$nombre_carpeta = "root";
 			$texto.="	<div style='border-bottom: 1px solid;'>
