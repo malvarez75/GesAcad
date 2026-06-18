@@ -1,0 +1,299 @@
+*,*:after, *:before{
+	margin: 0;
+	padding: 0;
+	-webkit-box-sizing:border-box;
+	-moz-box-sizing:border-box;
+	box-sizing:border-box;
+}
+
+#carga{
+	border: 10px solid #DBDBDB;
+	border-top-color: #C8F068;
+	border-top-style: groove;
+	height : 100px;
+	width: 100px;
+	border-radius:100%;
+
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: auto;
+	-webkit-animation: girar 1.5s linear infinite;
+	-o-animation: girar 1.5s linear infinite;
+	animation: girar 1.5s linear infinite;
+}
+
+#video_dian{
+	background-color: rgba(255,255,255,0.9);
+	border: 1px solid #cfcfcf;
+	border-radius: 5px;
+	/*border-top-color: #C8F068;
+	border-top-style: groove;*/
+	min-height : 40%;
+	max-height : 80%;
+	width: 70%;
+	
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: auto;
+}
+
+#contenedor_ingreso{
+	/*background-color: rgba(140, 140, 140, 0.9);*/
+	background: url('../img/fon_log.jpg') no-repeat center center fixed; 
+	  -webkit-background-size: cover;
+	  -moz-background-size: cover;
+	  -o-background-size: cover;
+	  background-size: cover;
+	height: 100%;
+	width :100%;
+	position:fixed;
+	top:0;
+	left:0;
+	-webkit-transition: all 1s ease;
+	-o-transition: all 1s ease;
+	transition: all 1s ease;
+	z-index: 10000;
+}
+
+#ingreso{
+	background-color: rgba(255,255,255,0.9);
+	
+	/*border-top-color: #C8F068;
+	border-top-style: groove;*/
+	height : auto;
+	width: 40%;
+	padding: 15px 10px;
+	-webkit-border-radius: 6px;
+	-moz-border-radius: 6px;
+	border-radius: 6px;
+	-webkit-box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+	-moz-box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+	box-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+
+	margin: 0 auto;
+	position: relative;
+	top: 10%;
+	/*left: 0;
+	right: 0;
+	bottom: 0;*/
+}
+
+.contenedor_modal {
+    background-color: rgba(140, 140, 140, 0.9);
+    height: 100%;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    -webkit-transition: all 1s ease;
+    -o-transition: all 1s ease;
+    transition: all 1s ease;
+    z-index: 10000;
+
+    /* NUEVO: Activamos Flexbox en el contenedor para centrar el modal */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.Modal_50 {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #7E7E7E;
+    border-radius: 5px;
+    width: 50%; /* Mantienes el ancho */
+    
+    /* CAMBIO CLAVE: Quitamos height: 30% y dejamos que el contenido mande */
+    height: auto; 
+    
+    /* Buenas prácticas para diseño limpio */
+    box-sizing: border-box;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+
+    /* Eliminamos el truco viejo de posicionamiento que rompía el flujo */
+    /* position: fixed; (YA NO ES NECESARIO) */
+    /* top, left, right, bottom, margin: auto (YA NO SON NECESARIOS) */
+}
+
+.Modal_60 {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #7E7E7E;
+    border-radius: 5px;
+    width: 60%; /* Mantienes el ancho */
+    
+    /* CAMBIO CLAVE: Quitamos height: 30% y dejamos que el contenido mande */
+    height: auto; 
+    
+    /* Buenas prácticas para diseño limpio */
+    box-sizing: border-box;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+
+    /* Eliminamos el truco viejo de posicionamiento que rompía el flujo */
+    /* position: fixed; (YA NO ES NECESARIO) */
+    /* top, left, right, bottom, margin: auto (YA NO SON NECESARIOS) */
+}
+
+.Modal_70 {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #7E7E7E;
+    border-radius: 5px;
+    width: 70%; /* Mantienes el ancho */
+    
+    /* CAMBIO CLAVE: Quitamos height: 30% y dejamos que el contenido mande */
+    height: auto; 
+    
+    /* Buenas prácticas para diseño limpio */
+    box-sizing: border-box;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+
+    /* Eliminamos el truco viejo de posicionamiento que rompía el flujo */
+    /* position: fixed; (YA NO ES NECESARIO) */
+    /* top, left, right, bottom, margin: auto (YA NO SON NECESARIOS) */
+}
+
+.Modal_80 {
+    background-color: rgba(255, 255, 255, 0.9);
+    border: 1px solid #7E7E7E;
+    border-radius: 5px;
+    width: 70%; /* Mantienes el ancho */
+    
+    /* CAMBIO CLAVE: Quitamos height: 30% y dejamos que el contenido mande */
+    height: auto; 
+    
+    /* Buenas prácticas para diseño limpio */
+    box-sizing: border-box;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+
+    /* Eliminamos el truco viejo de posicionamiento que rompía el flujo */
+    /* position: fixed; (YA NO ES NECESARIO) */
+    /* top, left, right, bottom, margin: auto (YA NO SON NECESARIOS) */
+}
+
+.boton_redondo{
+	border: 2px solid #C7C78D;
+	border-top-color: #C8F068;
+	border-top-style: groove;
+	background-color: #bfc5ff; 
+	height : 30px;
+	width: 30px;
+	border-radius:100%;
+	vertical-align:center;
+	color:#001C06;
+    font-size:1em;
+	padding: 3px;
+
+	position: relative;
+	display : inline-block;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: auto;
+}
+
+.activo{
+	background-color: #FFFF42;
+	font-weight: bold; 
+}
+
+.linea{
+	border: 1px solid #C7C78D;
+	border-top-color: #C8F068;
+	border-top-style: groove;
+	height : 1px;
+	width: 50px;
+	vertical-align:center;
+	position: relative;
+	display : inline-block;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: auto;
+}
+
+.container {
+  background: #fff;
+  border: 1px solid #ccc;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  margin: 10px auto;
+  padding: 10px 0;
+  text-align: center;
+  /*width: 600px*/
+}
+.status {
+  background: #284F4F;
+  color: #fff;
+  display: none;
+  margin: 8px 0;
+  padding: 5px;
+}
+.progress {
+  margin: 10px auto;
+  position: relative;
+  width: 90%;
+}
+.bar {
+  background: #00BCD4;
+  height: 20px;
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  border-radius: 5px;
+  transition: width 0.3s ease 0s;
+  width: 0;
+}
+.percent {
+  color: #333;
+  /*left: 48%;*/
+  margin: auto;
+  /*position: absolute;
+  top: 0;*/
+}
+
+.button{
+  margin: 5px 0;
+}
+
+@keyframes girar{
+	from {transform: rotate(0deg);}
+	to { transform: rotate(360deg); }
+}
+
+@media(min-width:1081px){
+  #ingreso{
+		width: 40%;
+	}
+}
+
+@media(max-width:1080px){
+  #ingreso{
+		width: 40%;
+	}
+}
+
+@media(max-width:800px){
+  #ingreso{
+		width: 40%;
+	}
+}
+
+@media(max-width:600px){
+  #ingreso{
+		width: 80%;
+		height: 100%;
+	}
+	#act_cal{
+		width: 100%;
+		transform: translateY(20%);
+	}
+	#reg_gen_ser_soc{
+		width: 100%;
+	}
+}

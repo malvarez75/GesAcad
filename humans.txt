@@ -1,0 +1,13 @@
+/* poreducar.com | PorEduCar */
+
+/* TEAM */
+	Creator: Mauricio Alvarez Lenis
+	Contact: atencion [at] poreducar.com
+	From: Pereira, Colombia
+
+/* SITE */
+	Last Update: 2021/02/23
+	Language: Español
+	Standars: HTML5, CSS3, JavaScript, PHP
+	Components: JQuery
+	Software: Notepad, Dreamweaver, Sublime Text 2

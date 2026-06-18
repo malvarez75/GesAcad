@@ -1,0 +1,301 @@
+<?php
+@session_start();
+require('../class_'.$_SESSION['ie'].'/sources.php');
+require('../class/functions.php');
+require('../class/data.php');
+$obj_sou= new sources();
+define('FPDF_FONTPATH',$obj_sou->font_pad_fpdf);
+require('fpdf.php');
+
+class PDF extends FPDF
+{
+//Cabecera de página
+function Header()
+{
+    //Logo
+    @session_start();
+    $obj_sou= new sources();
+    $this->Image('../img/logos_'.$_SESSION['ie'].'/escudo.png',20,15,25);
+    //Arial bold 8
+    $this->SetFont('helvetica','',10);
+    //Movernos a la derecha
+    //Título
+   	$reg_sgc="";
+    $obj_bd = new data ();
+    $obj_bd->bd_base_gen();
+	$obj_bd->bd_consultar("SELECT * from c03t where (ins='{$_SESSION['ie']}') and (nom_arc='".basename( __FILE__ )."') AND (pla='0')");
+	if ($obj_bd->numregistros>0)
+	{
+		$registro=$obj_bd->bd_extraer();
+		$reg_sgc=$registro['reg_sgc'];
+	}
+    $this->Cell(0,5,utf8_decode($obj_sou->nombre_organizacion),0,1,'R');
+    $this->Cell(0,5,utf8_decode($obj_sou->nombre_organizacion2),0,1,'R');
+    $this->Cell(0,5,utf8_decode($obj_sou->nombre_organizacion3),0,1,'R');
+    $this->Cell(0,5,'COORDINACIÓN ACADÉMICA',0,1,'R');
+    $this->Cell(20,5,$reg_sgc,0,1,'C');
+    //Salto de línea
+    $this->Ln(5);
+	$this->SetFont('helvetica','B',10);
+	$this->Cell(0,5,'PLANEADOR DE NOTAS',0,1,'C');
+	
+	$ano=$_SESSION['ano_lec'];
+	$this->Cell(0,5,$ano,0,1,'C');
+	$this->Ln(5);
+}
+
+//Pie de página
+function Footer()
+{
+    //Posición: a 1,5 cm del final
+    $this->SetY(-15);
+    //Arial italic 8
+    $this->SetFont('Arial','I',8);
+    //Número de página
+    $this->SetTextColor(0);
+    $obj_sou= new sources();
+    $this->Cell(0,10,$obj_sou->dominio,0,0,'C');
+    //Número de páginaS
+    $this->Cell(0,3,'Página '.$this->PageNo().'/{nb}',0,1,'C');
+}
+
+
+
+function Justify($text, $w, $h)
+{
+$tab_paragraphe = explode("\n", $text);
+$nb_paragraphe = count($tab_paragraphe);
+$j = 0;
+
+while ($j<$nb_paragraphe) {
+
+$paragraphe = $tab_paragraphe[$j];
+$tab_mot = explode(' ', $paragraphe);
+$nb_mot = count($tab_mot);
+
+// Handle strings longer than paragraph width
+$k=0;
+$l=0;
+while ($k<$nb_mot) {
+
+$len_mot = strlen ($tab_mot[$k]);
+if ($len_mot<($w-5) )
+{
+$tab_mot2[$l] = $tab_mot[$k];
+$l++; 
+} else {
+$m=0;
+$chaine_lettre='';
+while ($m<$len_mot) {
+
+$lettre = substr($tab_mot[$k], $m, 1);
+$len_chaine_lettre = $this->GetStringWidth($chaine_lettre.$lettre);
+
+if ($len_chaine_lettre>($w-7)) {
+$tab_mot2[$l] = $chaine_lettre . '-';
+$chaine_lettre = $lettre;
+$l++;
+} else {
+$chaine_lettre .= $lettre;
+}
+$m++;
+}
+if ($chaine_lettre) {
+$tab_mot2[$l] = $chaine_lettre;
+$l++;
+}
+
+}
+$k++;
+}
+
+// Justified lines
+$nb_mot = count($tab_mot2);
+$i=0;
+$ligne = '';
+while ($i<$nb_mot) {
+
+$mot = $tab_mot2[$i];
+$len_ligne = $this->GetStringWidth($ligne . ' ' . $mot);
+
+if ($len_ligne>($w-5)) {
+
+$len_ligne = $this->GetStringWidth($ligne);
+$nb_carac = strlen ($ligne);
+$ecart = (($w-2) - $len_ligne) / $nb_carac;
+$this->_out(sprintf('BT %.3F Tc ET',$ecart*$this->k));
+$this->MultiCell($w,$h,$ligne);
+$ligne = $mot;
+
+} else {
+
+if ($ligne)
+{
+$ligne .= ' ' . $mot;
+} else {
+$ligne = $mot;
+}
+
+}
+$i++;
+}
+
+// Last line
+$this->_out('BT 0 Tc ET');
+$this->MultiCell($w,$h,$ligne);
+$tab_mot = '';
+$tab_mot2 = '';
+$j++;
+}
+}
+//Finaliza Función para justificar párrafos
+//Tabla coloreada
+function FancyTable($header,$gr)
+{
+    //Colores, ancho de línea y fuente en negrita
+	@session_start();
+	$ced=$_SESSION['ced_pro'];
+	$jef_dep=$_SESSION['jef_dep'];
+	$coo=$_SESSION['coo'];
+
+	$var_cp=explode(";",$_REQUEST['cp']);
+
+	$gru=$var_cp[0];
+	$per=$var_cp[1];
+	$asi=$var_cp[2];
+
+	$obj_bd = new data ();
+	$obj_bd->bd_consultar("SELECT * from v01t where (cod_asi='$asi') and (gru='$gru')");
+	if ($obj_bd->numregistros>0)
+	{
+		$registro = $obj_bd->bd_extraer();
+		$ced_mae = $registro['ced_pro'];
+	}
+
+	$obj_bd = new data ();
+	$obj_bd->bd_consultar("SELECT * from m02t where (ced_pro='$ced_mae')");
+	if ($obj_bd->numregistros>0)
+	{
+		$registro = $obj_bd->bd_extraer();
+		$nom_pro = utf8_decode($registro['nom_pro']);
+		$ape_pro = utf8_decode($registro['ape_pro']);
+	}
+
+	$obj_bd = new data ();
+	$obj_bd->bd_consultar("SELECT * from m05t where (cod='$asi')");
+	if ($obj_bd->numregistros>0)
+	{
+		$registro = $obj_bd->bd_extraer();
+		$cod_are = $registro['cod_are'];
+		$nom_asi = utf8_decode($registro['des']);
+	}
+	
+	$obj_bd = new data ();
+	$obj_bd->bd_consultar("SELECT * from m04t where (cod='$cod_are')");
+	if ($obj_bd->numregistros>0)
+	{
+		$registro = $obj_bd->bd_extraer();
+		$nom_are = utf8_decode($registro['des']);
+	}
+	
+	$this->SetFont('helvetica','B',10);
+	$this->Cell(25,5,'AREA',1,0,'L');	
+	$this->Cell(0,5,$nom_are,1,1,'L');	
+	$this->Cell(25,5,'ASIGNATURA',1,0,'L');	
+	$this->Cell(0,5,$nom_asi,1,1,'L');	
+	$this->Cell(25,5,'MAESTRO',1,0,'L');	
+	$this->Cell(0,5,$nom_pro." ".$ape_pro,1,1,'L');	
+	$this->Cell(25,5,'GRUPO',1,0,'L');	
+	$this->Cell(70,5,$gru,1,0,'L');	
+	$this->Cell(25,5,'PERIODO',1,0,'L');	
+	$this->Cell(0,5,$per."°",1,1,'L');
+	$this->SetFillColor(234,234,234);
+	if($_SESSION['not_por']==""){	
+		$this->Cell(25,5,'%',1,0,'C',true);
+		$this->Cell(70,5,'DESCRIPCIÓN',1,0,'L',true);
+	}else{
+		$this->Cell(95,5,'DESCRIPCIÓN',1,0,'L',true);
+	}	
+	$this->Cell(81,5,'INDICADOR DE DESEMPEÑO',1,1,'L',true);	
+	
+	$this->SetFont('helvetica','',10);
+
+	$obj_bd = new data ();
+	$obj_bd2 = new data ();
+
+	$obj_bd->bd_consultar("SELECT * from v05t where (gru='$gru') and (per='$per') and (cod_asi='$asi') order by id");
+	if ($obj_bd->numregistros>0)
+	{
+		$i=1;
+		while ($i<=($obj_bd->numregistros))
+		{
+			$registro = $obj_bd->bd_extraer();
+			$por=$registro['por'];
+			$des=utf8_decode($registro['des']);
+			$ind_des=$registro['ind_des'];
+			$des_tem = "";
+			$obj_bd2->bd_consultar("SELECT cod, ind_des from v38t where (cod='$ind_des')");
+			if ($obj_bd2->numregistros>0)
+			{
+				$registro1 = $obj_bd2->bd_extraer();
+				$des_tem = utf8_decode(trim($registro1['ind_des']));
+			}
+			
+			$x=$this->Getx();
+			if($_SESSION['not_por']==""){	
+				$this->Cell(25,5,$por."%",'T',0,'C');
+				$y=$this->Gety();	
+				$x1=$this->Getx()+70;
+				$this->MultiCell(70,5,$des,'T','J');
+			}else{
+				$y=$this->Gety();	
+				$x1=$this->Getx()+95;
+				$this->MultiCell(95,5,$des,'T','J');				
+			}
+			$y1=$this->Gety();
+			$this->Sety($y);
+			$this->Setx($x1);
+			$x2=$this->Getx()+81;
+			$this->MultiCell(81,5,$des_tem,'T','J');	
+			$y2=$this->Gety();
+			
+
+			$max_y=max($y1, $y2);
+			$this->Sety($max_y);
+			if($_SESSION['not_por']==""){	
+				$this->Rect($x,$y,25,($max_y-$y));
+			}
+			$this->Rect($x,$y,95,($max_y-$y));
+			$this->Rect($x,$y,176,($max_y-$y));
+
+			$y=$this->Gety();
+			if($y>230)
+			{
+				$this->AddPage('P','Letter');
+			}
+			$i+=1;
+		}
+	}
+}
+}
+//Creación del objeto de la clase heredada
+@session_start();
+$ced=$_SESSION['ced_pro'];
+if($ced=="")
+{
+	session_unset();
+	echo "<script>window.location='index.php'</script>";
+}
+else
+{
+	$pdf=new PDF();
+	//Títulos de las columnas
+	$header=array('','');
+	//Carga de datos
+	$pdf->AliasNbPages();
+	$pdf->SetMargins(20,20,20);
+	$pdf->AddPage('P','Letter');
+	$pdf->FancyTable($header,$grado);
+	$pdf->Output();
+}
+?>
