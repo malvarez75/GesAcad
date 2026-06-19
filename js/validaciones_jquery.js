@@ -850,7 +850,9 @@ function SubirArchivoCarpeta(){
 		alert("No ha seleccionado un archivo");
 		return;
 	}
-	fd.append('file',files[0]);
+	for(var i=0;i<files.length;i++){
+		fd.append('file[]', files[i]);
+	}
 
 	var data_car = $('#txtdata_est').val();
 	variables = data_car.split("&");
@@ -865,10 +867,28 @@ function SubirArchivoCarpeta(){
 	$.ajax({
 		url:url_php,
 		type:'post',
-        data:fd,
-        dataType: 'json',
-        contentType: false,
-        processData: false
+    data:fd,
+    dataType: 'json',
+    contentType: false,
+    processData: false,
+    xhr:function(){
+				var xhr = new window.XMLHttpRequest();
+				xhr.upload.addEventListener("progress",function(evt){
+					if(evt.lengthComputable){
+						var porcentaje = Math.round(
+							(evt.loaded / evt.total) * 100
+						);
+						$('#barra_progreso').css(
+							'width',
+							porcentaje+'%'
+						);
+						$('#texto_progreso').html(
+							porcentaje+"%"
+						);
+					}
+				},false);
+				return xhr;
+			}
     }).done(function(respuesta){
     	if(respuesta.msg_error==1){
     		var id_carpeta = respuesta.id_carpeta;

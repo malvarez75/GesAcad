@@ -584,6 +584,72 @@ class registro_css
 				width: 45%;
 			}
 
+			.progreso-contenedor{
+				width:100%;
+				height:25px;
+				background:#e9ecef;
+				border-radius:15px;
+				overflow:hidden;
+				box-shadow:inset 0 1px 3px rgba(0,0,0,.2);
+				margin-top:15px;
+			}
+
+
+			.progreso-barra{
+				height:100%;
+				width:0%;
+				background:linear-gradient(
+					90deg,
+					#3498db,
+					#2ecc71
+				);
+				border-radius:15px;
+				transition:width .3s ease;
+				position:relative;
+				display:flex;
+				align-items:center;
+				justify-content:center;
+				color:white;
+				font-weight:bold;
+				font-size:13px;
+			}
+
+
+			.progreso-barra::after{
+				content:'';
+				position:absolute;
+				top:0;
+				left:0;
+				width:100%;
+				height:100%;
+				background:
+					linear-gradient(
+						45deg,
+						rgba(255,255,255,.25) 25%,
+						transparent 25%,
+						transparent 50%,
+						rgba(255,255,255,.25) 50%,
+						rgba(255,255,255,.25) 75%,
+						transparent 75%
+					);
+
+				background-size:30px 30px;
+				animation:movimiento 1s linear infinite;
+			}
+
+
+			@keyframes movimiento{
+
+				from{
+					background-position:0 0;
+				}
+
+				to{
+					background-position:30px 0;
+				}
+
+			}
+
 			@-moz-keyframes parpadeo{  
 			  0% { opacity: 1.0; }
 			  50% { opacity: 0.0; }

@@ -1580,11 +1580,18 @@ class registro_coordinacion extends sources
 								    </li>
 									<li>
 								        <label for='txtnom_arc_car'>Archivo:</label>
-								        <input type='file' name='txtnom_arc_car' id='txtnom_arc_car' accept='image/*,.pdf' required>
+								        <input type='file' name='txtnom_arc_car[]' id='txtnom_arc_car' accept='image/*,.pdf' multiple required>
 								    </li>
 									<li>
 										<button type='button' class='bot_for' id='anterior' onclick='ocultar_modal(&quot;contenedor_car_archivo&quot;)'><i class='fas fa-times-circle'></i> Cancelar</button>
 										<button type='button' class='bot_for'onclick='SubirArchivoCarpeta()'><i class='fas fa-save'></i> Enviar</button>
+									</li>
+									<li>
+										<div id='contenedor_progreso' class='progreso-contenedor'>
+											<div id='barra_progreso' class='progreso-barra'>
+												<span id='texto_progreso'>0%</span>
+											</div>
+										</div>
 									</li>
 								</ul>
 							</form>
