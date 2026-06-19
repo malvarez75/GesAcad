@@ -197,7 +197,7 @@ function mostrar_cob_pad_sem(id){
 /*****************para el arrastre en el archivo *********/
 function start_archivo(e) {
     // Obtenemos el elemento LI que contiene el archivo
-    const liElement = e.target.closest('li');
+    const liElement = e.currentTarget.closest('li');
     
     // Crear un selector único para este elemento
     const uniqueSelector = `li[data-drag-id="${liElement.dataset.dragId || Date.now()}"]`;
@@ -211,16 +211,16 @@ function start_archivo(e) {
     }));
     
     // Efecto visual durante el arrastre
-    e.target.style.opacity = '0.4';
+    e.currentTarget.style.opacity = '0.4';
 }
 
 // Función cuando un archivo entra en una zona de destino
 function enter_archivo(e) {
     e.preventDefault();
     // Resaltamos visualmente la carpeta destino
-    if (e.target.classList.contains('linkCarpeta')) {
-        e.target.style.backgroundColor = '#e8f4f8';
-        e.target.style.borderRadius = '3px';
+    if (e.currentTarget.classList.contains('linkCarpeta')) {
+        e.currentTarget.style.backgroundColor = '#e8f4f8';
+        e.currentTarget.style.borderRadius = '3px';
     }
 }
 
@@ -228,31 +228,64 @@ function enter_archivo(e) {
 function leave_archivo(e) {
     e.preventDefault();
     // Quitamos el resaltado visual
-    if (e.target.classList.contains('linkCarpeta')) {
-        e.target.style.backgroundColor = '';
-        e.target.style.borderRadius = '';
+    if (e.currentTarget.classList.contains('linkCarpeta')) {
+        e.currentTarget.style.backgroundColor = '';
+        e.currentTarget.style.borderRadius = '';
     }
+    e.currentTarget.classList.remove(
+		"carpeta-drag-hover"
+	);
 }
 
 // Función para permitir el drop
 function over_archivo(e) {
     e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
+    e.dataTransfer.dropEffect = 'copy';
+	/*let carpeta = e.currentTarget;
+	carpeta.classList.add(
+		"carpeta-drag-hover"
+	);*/
 }
 
 // Función que se ejecuta al soltar el archivo en una carpeta
 function drop_archivo(e) {
     e.preventDefault();
+
+    e.currentTarget.classList.remove(
+		"carpeta-drag-hover"
+	);
+
+    // CASO 1:
+    // viene desde Windows
+    if(e.dataTransfer.files.length > 0){
+    	let archivos = e.dataTransfer.files;
+
+		let carpeta =
+		e.currentTarget.dataset.directorio;
+
+		let mensaje =
+		"Va a cargar " +
+		archivos.length +
+		" archivo(s) en la carpeta:\n\n" +
+		carpeta +
+		"\n\n¿Desea continuar?";
+
+		if(!confirm(mensaje)){
+			return false;
+		}
+        cargarArchivosDesdeDrop(e);
+        return false;
+    }
     
     // Restaura el estilo de la carpeta destino
-    if (e.target.classList.contains('linkCarpeta')) {
-        e.target.style.backgroundColor = '';
-        e.target.style.borderRadius = '';
+    if (e.currentTarget.classList.contains('linkCarpeta')) {
+        e.currentTarget.style.backgroundColor = '';
+        e.currentTarget.style.borderRadius = '';
     }
     
     const data = JSON.parse(e.dataTransfer.getData('text/plain'));
-    const destinoCarpeta = e.target.getAttribute('data-carpeta');
-    const destinoDirectorio = e.target.getAttribute('data-directorio');
+    const destinoCarpeta = e.currentTarget.getAttribute('data-carpeta');
+    const destinoDirectorio = e.currentTarget.getAttribute('data-directorio');
     const nuevaRuta = `${destinoCarpeta}/${destinoDirectorio}`;
     
     if (!confirm(`¿Mover ${data.archivo} a ${destinoDirectorio}?`)) {
@@ -331,7 +364,8 @@ function drop_archivo(e) {
 // Función que se ejecuta al finalizar el arrastre (éxito o cancelación)
 function end_archivo(e) {
     // Restauramos la opacidad del elemento
-    if (e.target.style) {
-        e.target.style.opacity = '1';
+    if (e.currentTarget.style) {
+        e.currentTarget.style.opacity = '1';
     }
 }
+

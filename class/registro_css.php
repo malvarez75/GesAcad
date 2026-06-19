@@ -637,17 +637,34 @@ class registro_css
 				animation:movimiento 1s linear infinite;
 			}
 
+			.carpeta-drag-hover{
+				background:linear-gradient(
+					135deg,
+					#e8f8ff,
+					#dfffe8
+				) !important;
+				border:2px dashed #3498db !important;
+				border-radius:12px;
+				box-shadow:
+					0 0 15px rgba(52,152,219,.35);
+				transform:scale(1.03);
+				transition:all .2s ease;
+				position:relative;
+			}
+
+			@keyframes parpadeo_carpeta{
+				50%{
+					opacity:.5;
+				}
+			}
 
 			@keyframes movimiento{
-
 				from{
 					background-position:0 0;
 				}
-
 				to{
 					background-position:30px 0;
 				}
-
 			}
 
 			@-moz-keyframes parpadeo{  

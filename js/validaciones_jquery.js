@@ -440,7 +440,7 @@ $(document).ready(function () {
         });
   	});
 
-  	$(document).on('click', '#sugerencias_nombre li', function() {
+  $(document).on('click', '#sugerencias_nombre li', function() {
 	    const nombre = $(this).text();
 	    $('#txtnom_est_lleg_tar').val(nombre);
 	    $('#sugerencias_nombre').hide();
@@ -994,4 +994,75 @@ function GuardarPermisosArchivo(){
     });
 
 	$('#contenedor_car_permisos').css("visibility", "hidden");
+}
+
+function cargarArchivosDesdeDrop(e){
+
+	e.preventDefault();
+
+	var archivos = e.dataTransfer.files;
+
+	if(archivos.length==0){
+		return false;
+	}
+
+	var permitidos = [
+		'application/pdf',
+		'image/jpeg',
+		'image/png',
+		'image/gif',
+		'image/webp'
+	];
+
+	var archivosValidos = [];
+	var rechazados = [];
+
+	for(var i=0;i<archivos.length;i++){
+		var archivo = archivos[i];
+		if(permitidos.includes(archivo.type)){
+			archivosValidos.push(archivo);
+		}else{
+			rechazados.push(archivo.name);
+		}
+	}
+
+	if(rechazados.length>0){
+		alert(
+			"Estos archivos no son permitidos:\n\n" +
+			rechazados.join("\n") +
+			"\n\nSolo se permiten PDF e imágenes."
+		);
+	}
+
+	if(archivosValidos.length==0){
+		return false;
+	}
+
+	// aquí ya trabajas solo con válidos
+
+	// tomar carpeta destino
+	var carpeta = e.currentTarget.dataset.carpeta;
+	var directorio = e.currentTarget.dataset.directorio;
+
+
+	// guardar datos como lo hace tu botón
+	$('#txtdata_est').val(
+		"carpeta=" + carpeta +
+		"&directorio=" + directorio +
+		"&permisos_usuario=0"
+	);
+
+	var dt = new DataTransfer();
+
+	for(var i=0;i<archivosValidos.length;i++){
+		dt.items.add(archivosValidos[i]);
+	}
+
+	document.getElementById(
+		'txtnom_arc_car'
+	).files = dt.files;
+
+	SubirArchivoCarpeta();
+
+	return false;
 }
