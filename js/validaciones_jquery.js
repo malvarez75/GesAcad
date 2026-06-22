@@ -253,12 +253,13 @@ $(document).ready(function () {
 	              success: function(data){
 	                if (data.msg_error==1) {
 	                	var id_carpeta = carpeta;
-						id_carpeta = id_carpeta.replace(/\//g, "_");
-						alert('Eliminación de Archivo \n\n Se ha eliminado el archivo');
-						$('#' + id_carpeta).html(data.html);
-						if(data.tot_arc==0){
-							$('#' + id_carpeta + "_eliminar").css("visibility", "visible");
-						}
+										id_carpeta = id_carpeta.replace(/\//g, "_");
+										alert('Eliminación de Archivo \n\n Se ha eliminado el archivo');
+										$('#' + id_carpeta).html(data.html);
+										if(data.tot_arc==0){
+											$('#' + id_carpeta + "_eliminar").css("visibility", "visible");
+										}
+										$('#vistaArchivoCarpetas').html('');
 	                }else{
 	                	alert('Advertencia ! \n\n' + data.msg_error);
 	                }
