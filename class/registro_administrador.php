@@ -2382,8 +2382,8 @@ class registro_administrador extends sources
 			</div>";
 		if(($_SESSION['cargo']=='Administrador')||($_SESSION['cargo']=='Coordinador SGC')){
 			$texto.="
-			<div id='contenedor_car_archivo' style='visibility:hidden;'>
-				<div id='car_archivo'>
+			<div id='contenedor_car_archivo' class='contenedor_modal' style='visibility:hidden;'>
+				<div id='car_archivo' class='Modal_50'>
 					<div id='encabezado'><h2>CARGAR ARCHIVO</h2></div>
 					<div id='formulario'>
 						<form action='' method='post' name='frmcargarArchivoCarpetaEstudiante' enctype='multipart/form-data'>

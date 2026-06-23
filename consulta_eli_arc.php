@@ -3,6 +3,7 @@ require ("class/class.php");
 
 @session_start();
 $nom_usu=$_SESSION['nom_usu'];
+$ced_usu = $_SESSION['ced'];
 
 date_default_timezone_set("America/Bogota");
 $fec=date('Y-m-d', time());
@@ -54,6 +55,49 @@ if(file_exists($location)){
 
 	$log = "[$fec, $hor, $nom_usu] archivo: ".$location."\n\n";
 	file_put_contents($urlCarpeta.'/log_eliminar_archivo.log', $log, FILE_APPEND);
+
+	$matrizCarpeta = explode("/",$carpeta);
+	if(isset($matrizCarpeta[2])){
+        if($matrizCarpeta[2]=='procesos'){
+            goto seguir;
+        }
+	    $num_doc='';
+	    $nom_car='';
+	    if(isset($matrizCarpeta[3])){
+            if($matrizCarpeta[3]!=''){
+                $num_doc=$matrizCarpeta[3];
+                $i=4;
+                while(isset($matrizCarpeta[$i])){
+                    if($matrizCarpeta[$i]!=''){
+                        $nom_car .= $matrizCarpeta[$i]."/";
+                    }
+                    $i++;
+                }
+                if($nom_car!=''){
+                    $nom_car=substr($nom_car, 0,strlen($nom_car)-1);
+                }        
+            }
+        }
+
+        if(($num_doc!='')&&($nom_car!='')){
+	    	$nom_arc=$archivo;
+	        $est='1';
+	        $usu=$ced_usu;
+	        $fec_mov=date("Y-m-d H:i:s",time());
+
+	        $sql = "SELECT * FROM m64t WHERE num_doc='$num_doc' and nom_car='$nom_car' and nom_arc='$nom_arc'";
+			$obj_bd->bd_consultar($sql,"no");
+	    	if($obj_bd->numregistros>0){
+
+	    		$condicion = "num_doc='$num_doc' and nom_car='$nom_car' and nom_arc='$nom_arc'";
+	    		$valores = "est='0', usu='$usu', fec_mov='$fec_mov'";
+	    		$obj_bd->bd_modificar_cond('m64t',$valores,$condicion);
+	    	}
+		}
+		seguir:
+	}
+
+
 }else{
  	$msg_error = 'el archivo no existe';
 }

@@ -17,7 +17,8 @@ class registro_coordinacion extends sources
 		$pag=$obj_fun->encrypt($portal.'_maestros');
 		$pag1=$obj_fun->encrypt($portal.'_maestros_formulario');
 		$pag2=$obj_fun->encrypt($portal.'_maestros_papelera');
-		$pag3=$obj_fun->encrypt('coordinacion_mosaicos_maestros');
+		$pag3=$obj_fun->encrypt('coordinacion_maestros_mosaicos');
+		$pag4=$obj_fun->encrypt('coordinacion_mosaicos_maestros');
 		if($portal!='convivencia'){
 			$texto="
 			<div id='superior_lista'>";
@@ -28,6 +29,7 @@ class registro_coordinacion extends sources
 				$texto.="<div id='superior_lista_boton2'><button type='button' class='bot_for' onclick='abrir_enlace(&quot;$pag2&quot;)'><i class='fas fa-trash-alt'></i> Papelera</button></div>";
 			}
 			$texto.="<div id='superior_lista_boton3'><button type='button' class='bot_for' onclick='abrir_enlace(&quot;$pag3&quot;)'><i class='far fa-id-badge'></i> Mosaico</button></div>";
+			$texto.="<div id='superior_lista_boton4'><button type='button' class='bot_for' onclick='abrir_enlace(&quot;$pag3&quot;)'><i class='fas fa-folder-tree'></i> Carpetas</button></div>";
 			$texto.="
 			</div>";			
 		}	
@@ -2014,8 +2016,7 @@ class registro_coordinacion extends sources
 		return $texto;
 	}
 
-	function coordinacion_maestros_observaciones_guardar($portal)
-	{
+	function coordinacion_maestros_observaciones_guardar($portal){
 		@session_start();
 		$ced_usu =$_SESSION['ced_pro'];
 		$nom_usu =$_SESSION['nom_pro']." ".$_SESSION['ape_pro'];
@@ -2076,6 +2077,237 @@ class registro_coordinacion extends sources
 		print "<script>window.location='page.php?p=$pag'</script>";
 	}
 
+	function coordinacion_maestros_mosaicos()
+    {	
+    	@session_start();
+    	$obj_fun= new functions();
+    	
+    	$gru='0';
+		if(isset($_REQUEST["cp"])){
+			$var_cp=explode(";",$_REQUEST["cp"]);
+			$gru=$var_cp[0];
+		}else{
+			if(isset($_REQUEST['g'])){
+				$gru=$_REQUEST['g'];
+			}
+		}
+		$ced =$_SESSION['ced_pro'];
+		$jef_dep=$_SESSION['jef_dep'];
+		$coo=$_SESSION['coo'];
+		$tip=$_SESSION['tip'];
+		$sec=$_SESSION['sec'];	
+		
+		$cp=$gru.";";
+
+		$mat_niv=explode("-",$gru);
+		$nivel=$mat_niv[0];
+
+		$obj_bd = new data ();
+		$obj_bd1 = new data ();
+		$obj_bd2 = new data();
+		$obj_bd2->bd_base_gen();
+		$obj_bd2->bd_consultar("SELECT * from m27t where (niv='$nivel')");
+		if($obj_bd2->numregistros>0){
+			$registro2 = $obj_bd2->bd_extraer();
+			$valor_nivel=$registro2['val'];
+		}
+
+		$ano=$_SESSION['ano_lec'];
+		
+		$pag=$obj_fun->encrypt('coordinacion_mapa_guardar');
+		$pag_act=$obj_fun->encrypt('coordinacion_maestros_mosaicos');
+
+		date_default_timezone_set("America/Bogota");
+		$hor=date('H:i', time());
+		$fec_act=date('Y-m-d', time());
+			
+		
+
+		$texto = "
+		<div id='encabezado_calendario' style='text-align: left;'>
+			<h2 style='width: 100%';>
+				<div style='display: inline-block; width: 30%; text-align: left;'>Mosaico Personal Pedagógico $ano </div>
+				<div style='display: inline-block; width: 30%;'>Sección ";
+		
+				
+		$texto.="<select name='cbogrupos' id='cbogrupos' onChange='cambiar_grupo_mapa(this.id,&quot;$pag_act&quot;)'>";
+		$grupo=$registro["gru"];
+		$texto.="<option value='0' ";if($gru=="0"){$texto.="selected";}$texto.="> Preescolar a 5º</option>";
+		$texto.="<option value='1' ";if($gru=="1"){$texto.="selected";}$texto.="> 6º a 11º</option>";
+		$texto.="<option value='2' ";if($gru=="2"){$texto.="selected";}$texto.="> Preescolar a 11º</option>";
+		
+		
+		$elemento_imprimir='mosaico';
+		$texto.="	</select>
+				</div>
+				<div style='display: inline-block; width: 35%; text-align: right;'>
+					<button type='button' class='bot_for' id='imprimir' title='Imprimir' onclick='imprimirElemento(&quot;$elemento_imprimir&quot;)'><i class='fa fa-print fa-fw'></i></button>
+				</div>
+			</h2>
+			<input name='txtced' type='hidden' value='$ced'/>
+			<input name='txthoy' type='hidden' value='$fec'/>
+			<input name='txtgru' type='hidden' value='$gru'/>
+			<input name='txtasi' type='hidden' value='$asi'/>
+			<input name='txtpag_act' id='txtpag_act' type='hidden' value='$pag_act'/>
+		</div>
+		<div id='mosaico' style='margin: auto; text-align: center;'>";
+		
+		$max_col=6;
+		$max_fil=0;
+		$texto.="
+			<ul id='titulos_mosaico'>
+				<li style='width: 100%; text-align: center; font-weight: bold; height: 30px;'>";if(($_SESSION['nom_usu']=='admin')||(($_SESSION['categoria']=='empleados')&&($_SESSION['tip']=='15'))){$texto.="Para rotar haga click sobre la imagen";}$texto.="</li>
+			</ul>";
+		switch ($gru) {
+			case '0':
+				$obj_bd1->bd_consultar("SELECT ced_pro, ape_pro, nom_pro from m02t where (sec='0') order by ape_pro, nom_pro");
+				break;
+			case '1':
+				$obj_bd1->bd_consultar("SELECT ced_pro, ape_pro, nom_pro from m02t where (sec='1') order by ape_pro, nom_pro");
+				break;
+			case '2':
+				$obj_bd1->bd_consultar("SELECT ced_pro, ape_pro, nom_pro from m02t order by ape_pro, nom_pro");
+				break;
+		}
+		
+		if($obj_bd1->numregistros>0){
+			$max_fil=($obj_bd->numregistros - $obj_bd->numregistros % $max_col) / $max_col;
+			if(($obj_bd->numregistros % $max_col)!=0){
+				$max_fil++;
+			}
+			$clase="fila_desactivado";
+			$fila=1;
+			$columna=1; //columna
+			$texto.="
+			<ul id='filas_mosaico'>
+				<li class='$clase' style='width: 30px; height:200px;'>$fila</li>";
+			$j=1;
+			$Ancho = 200;                                   
+	        $Alto = 300;
+	        $z =round(200*$Ancho/$Alto);
+			while($j<=$obj_bd1->numregistros){
+				$registro1 = $obj_bd1->bd_extraer();
+				$ced_pro=$registro1['ced_pro'];
+				$mat_nom=explode(" ",$registro1['nom_pro']);
+				$mat_ape=explode(" ",$registro1['ape_pro']);
+				$nom_pro1="";
+				$nom_pro="";
+				$nom_pro1=$mat_ape[0];
+				if(count($mat_ape)>1){
+					$nom_pro1.=" ".substr($mat_ape[1],0,1);
+				}
+				$nom_pro1.=" ".$mat_nom[0];
+				if(count($mat_nom)>1){
+					$nom_pro1.=" ".substr($mat_nom[1], 0,1);
+				}
+				//$nom_pro1=substr($nom_pro1,0,18);
+				$nom_pro=$registro1['ape_pro']." ".$registro1['nom_pro'];
+
+				$clase="fila_desactivado";
+				$arrastrable='false';
+				$col_are='#ffffff';
+				
+				$archivo="img/fotos_".$_SESSION['ie']."/".$ced_pro.".JPG";
+				if(!file_exists($archivo)){
+					$archivo="img/fotos_".$_SESSION['ie']."/".$ced_pro.".jpg";
+					if(!file_exists($archivo)){
+						$archivo="";
+					}
+				}
+		        if($archivo!=""){
+		        	$Proporciones_Archivo = getimagesize($archivo);     
+			        $Ancho = $Proporciones_Archivo[0];                                   
+			        $Alto = $Proporciones_Archivo[1];
+			        $z =round(200*$Ancho/$Alto);
+			        $texto.="<li id='".$gru."_".$i."_".$j."' class='$clase' style='background: ".$col_are."; height:200px; width:".$z."px;'>
+			        			<div id='foto_formulario' style='width: 100%;'>
+									<div id='foto' style='position:relative'>
+										";if(($_SESSION['nom_usu']=='admin')||(($_SESSION['categoria']=='empleados')&&($_SESSION['tip']=='15'))){$texto.="<a href='page.php?p=".$obj_fun->encrypt('coordinacion_mosaicos_maestros_rotar_fotos')."&c=".$ced_pro."&cp=".$gru."'>";}$texto.="<img title='".$ced_pro." -".$nom_pro."' src='".$archivo."?".filemtime($archivo)."' alt='Foto' onerror='this.src=&quot;img/sin_foto.jpg&quot;' width='100%' />
+										";if(($_SESSION['nom_usu']=='admin')||(($_SESSION['categoria']=='empleados')&&($_SESSION['tip']=='15'))){$texto.="</a>";}$texto.="
+									</div>
+								</div>";
+				}else{
+			        $texto.="<li id='".$gru."_".$i."_".$j."' class='$clase' style='background: ".$col_are."; height:200px; width:".$z."px;'>
+			        			<div id='foto_formulario' style='width: 100%;'>
+									<div id='foto' style='position:relative'>
+										<img title='".$ced_pro." -".$nom_pro."' src='".$archivo."' alt='Foto' onerror='this.src=&quot;img/sin_foto.jpg&quot;;' width='100%'  height='90%' />
+									</div>
+								</div>";
+				}				
+				$texto.="	<div id='nom_est'>$nom_pro1</div>";
+				$texto.="</li>
+						<li style='width: 2px;border: none;'> </li>";
+				$columna++;		
+				$j++;
+				if(($columna>$max_col)&&($j<=$obj_bd1->numregistros)){
+					$columna=1;
+					$fila++;
+					$texto.="
+					</ul>
+					<ul id='filas_mosaico'>
+						<li class='$clase' style='width: 30px; height:200px;'>$fila</li>";
+				}			
+			}
+			for($i=$columna;$i<=$max_col;$i++){
+				$texto.="<li id='".$gru."_".$i."_".$j."' class='$clase' style='background: ".$col_are."; height:200px; width:".$z."px;'>";
+				$texto.="</li>
+						<li style='width: 2px;border: none;'> </li>";
+			}
+			$texto.="
+			</ul>
+			<ul>
+				<li style='height: 2px;border: none;'>.</li>
+			</ul>";
+		}
+			
+		$texto .= "
+			<ul id='titulos_mapa'>
+				<li style='width: 100%; text-align: center; font-weight: bold; height: 30px;'></li>
+			</ul>";
+		
+		$texto .= "
+		</div>
+		";
+
+		return $texto;
+	}
+
+	function coordinacion_maestros_mosaicos_rotar_fotos(){
+		$cod_est=$_REQUEST['c'];
+		$directorio = 'img/fotos_'.$_SESSION['ie'].'/';
+		$directorio_min = 'img/fotos_'.$_SESSION['ie'].'/miniaturas/';
+		
+		$archivo_origen=$directorio.$cod_est.".JPG";
+		if(!file_exists($archivo_origen)){
+			$archivo_origen=$directorio.$cod_est.".jpg";
+			if(!file_exists($archivo_origen)){
+				$archivo_origen="";
+			}
+		}
+		if($archivo_origen!=""){
+			$Origen = imagecreatefromjpeg($archivo_origen);
+			$image_rotate = imagerotate($Origen, 90, 0);
+			imagejpeg($image_rotate, $archivo_origen,75);
+		}
+
+		$archivo_origen=$directorio_min.$cod_est.".JPG";
+		if(!file_exists($archivo_origen)){
+			$archivo_origen=$directorio_min.$cod_est.".jpg";
+			if(!file_exists($archivo_origen)){
+				$archivo_origen="";
+			}
+		}
+		if($archivo_origen!=""){
+			$Origen = imagecreatefromjpeg($archivo_origen);
+			$image_rotate = imagerotate($Origen, 90, 0);
+			imagejpeg($image_rotate, $archivo_origen,75);
+		}
+		/*return $texto;*/
+		$cp=$_REQUEST['cp'];
+		$obj_fun= new functions();
+		$pag=$obj_fun->encrypt("coordinacion_mosaicos_maestros");
+		print "<script>window.location='page.php?p=$pag&cp=$cp'</script>";
+	}
 
 	function coordinacion_personal($portal)
 	{
@@ -11736,237 +11968,7 @@ continuar:
 		print "<script>window.location='page.php?p=$pag&cp=$cp'</script>";
 	}
 
-	function coordinacion_mosaicos_maestros()
-    {	
-    	@session_start();
-    	$obj_fun= new functions();
-    	
-    	$gru='0';
-		if(isset($_REQUEST["cp"])){
-			$var_cp=explode(";",$_REQUEST["cp"]);
-			$gru=$var_cp[0];
-		}else{
-			if(isset($_REQUEST['g'])){
-				$gru=$_REQUEST['g'];
-			}
-		}
-		$ced =$_SESSION['ced_pro'];
-		$jef_dep=$_SESSION['jef_dep'];
-		$coo=$_SESSION['coo'];
-		$tip=$_SESSION['tip'];
-		$sec=$_SESSION['sec'];	
-		
-		$cp=$gru.";";
-
-		$mat_niv=explode("-",$gru);
-		$nivel=$mat_niv[0];
-
-		$obj_bd = new data ();
-		$obj_bd1 = new data ();
-		$obj_bd2 = new data();
-		$obj_bd2->bd_base_gen();
-		$obj_bd2->bd_consultar("SELECT * from m27t where (niv='$nivel')");
-		if($obj_bd2->numregistros>0){
-			$registro2 = $obj_bd2->bd_extraer();
-			$valor_nivel=$registro2['val'];
-		}
-
-		$ano=$_SESSION['ano_lec'];
-		
-		$pag=$obj_fun->encrypt('coordinacion_mapa_guardar');
-		$pag_act=$obj_fun->encrypt('coordinacion_mosaicos_maestros');
-
-		date_default_timezone_set("America/Bogota");
-		$hor=date('H:i', time());
-		$fec_act=date('Y-m-d', time());
-			
-		
-
-		$texto = "
-		<div id='encabezado_calendario' style='text-align: left;'>
-			<h2 style='width: 100%';>
-				<div style='display: inline-block; width: 30%; text-align: left;'>Mosaico Personal Pedagógico $ano </div>
-				<div style='display: inline-block; width: 30%;'>Sección ";
-		
-				
-		$texto.="<select name='cbogrupos' id='cbogrupos' onChange='cambiar_grupo_mapa(this.id,&quot;$pag_act&quot;)'>";
-		$grupo=$registro["gru"];
-		$texto.="<option value='0' ";if($gru=="0"){$texto.="selected";}$texto.="> Preescolar a 5º</option>";
-		$texto.="<option value='1' ";if($gru=="1"){$texto.="selected";}$texto.="> 6º a 11º</option>";
-		$texto.="<option value='2' ";if($gru=="2"){$texto.="selected";}$texto.="> Preescolar a 11º</option>";
-		
-		
-		$elemento_imprimir='mosaico';
-		$texto.="	</select>
-				</div>
-				<div style='display: inline-block; width: 35%; text-align: right;'>
-					<button type='button' class='bot_for' id='imprimir' title='Imprimir' onclick='imprimirElemento(&quot;$elemento_imprimir&quot;)'><i class='fa fa-print fa-fw'></i></button>
-				</div>
-			</h2>
-			<input name='txtced' type='hidden' value='$ced'/>
-			<input name='txthoy' type='hidden' value='$fec'/>
-			<input name='txtgru' type='hidden' value='$gru'/>
-			<input name='txtasi' type='hidden' value='$asi'/>
-			<input name='txtpag_act' id='txtpag_act' type='hidden' value='$pag_act'/>
-		</div>
-		<div id='mosaico' style='margin: auto; text-align: center;'>";
-		
-		$max_col=6;
-		$max_fil=0;
-		$texto.="
-			<ul id='titulos_mosaico'>
-				<li style='width: 100%; text-align: center; font-weight: bold; height: 30px;'>";if(($_SESSION['nom_usu']=='admin')||(($_SESSION['categoria']=='empleados')&&($_SESSION['tip']=='15'))){$texto.="Para rotar haga click sobre la imagen";}$texto.="</li>
-			</ul>";
-		switch ($gru) {
-			case '0':
-				$obj_bd1->bd_consultar("SELECT ced_pro, ape_pro, nom_pro from m02t where (sec='0') order by ape_pro, nom_pro");
-				break;
-			case '1':
-				$obj_bd1->bd_consultar("SELECT ced_pro, ape_pro, nom_pro from m02t where (sec='1') order by ape_pro, nom_pro");
-				break;
-			case '2':
-				$obj_bd1->bd_consultar("SELECT ced_pro, ape_pro, nom_pro from m02t order by ape_pro, nom_pro");
-				break;
-		}
-		
-		if($obj_bd1->numregistros>0){
-			$max_fil=($obj_bd->numregistros - $obj_bd->numregistros % $max_col) / $max_col;
-			if(($obj_bd->numregistros % $max_col)!=0){
-				$max_fil++;
-			}
-			$clase="fila_desactivado";
-			$fila=1;
-			$columna=1; //columna
-			$texto.="
-			<ul id='filas_mosaico'>
-				<li class='$clase' style='width: 30px; height:200px;'>$fila</li>";
-			$j=1;
-			$Ancho = 200;                                   
-	        $Alto = 300;
-	        $z =round(200*$Ancho/$Alto);
-			while($j<=$obj_bd1->numregistros){
-				$registro1 = $obj_bd1->bd_extraer();
-				$ced_pro=$registro1['ced_pro'];
-				$mat_nom=explode(" ",$registro1['nom_pro']);
-				$mat_ape=explode(" ",$registro1['ape_pro']);
-				$nom_pro1="";
-				$nom_pro="";
-				$nom_pro1=$mat_ape[0];
-				if(count($mat_ape)>1){
-					$nom_pro1.=" ".substr($mat_ape[1],0,1);
-				}
-				$nom_pro1.=" ".$mat_nom[0];
-				if(count($mat_nom)>1){
-					$nom_pro1.=" ".substr($mat_nom[1], 0,1);
-				}
-				//$nom_pro1=substr($nom_pro1,0,18);
-				$nom_pro=$registro1['ape_pro']." ".$registro1['nom_pro'];
-
-				$clase="fila_desactivado";
-				$arrastrable='false';
-				$col_are='#ffffff';
-				
-				$archivo="img/fotos_".$_SESSION['ie']."/".$ced_pro.".JPG";
-				if(!file_exists($archivo)){
-					$archivo="img/fotos_".$_SESSION['ie']."/".$ced_pro.".jpg";
-					if(!file_exists($archivo)){
-						$archivo="";
-					}
-				}
-		        if($archivo!=""){
-		        	$Proporciones_Archivo = getimagesize($archivo);     
-			        $Ancho = $Proporciones_Archivo[0];                                   
-			        $Alto = $Proporciones_Archivo[1];
-			        $z =round(200*$Ancho/$Alto);
-			        $texto.="<li id='".$gru."_".$i."_".$j."' class='$clase' style='background: ".$col_are."; height:200px; width:".$z."px;'>
-			        			<div id='foto_formulario' style='width: 100%;'>
-									<div id='foto' style='position:relative'>
-										";if(($_SESSION['nom_usu']=='admin')||(($_SESSION['categoria']=='empleados')&&($_SESSION['tip']=='15'))){$texto.="<a href='page.php?p=".$obj_fun->encrypt('coordinacion_mosaicos_rotar_fotos_maestros')."&c=".$ced_pro."&cp=".$gru."'>";}$texto.="<img title='".$ced_pro." -".$nom_pro."' src='".$archivo."?".filemtime($archivo)."' alt='Foto' onerror='this.src=&quot;img/sin_foto.jpg&quot;' width='100%' />
-										";if(($_SESSION['nom_usu']=='admin')||(($_SESSION['categoria']=='empleados')&&($_SESSION['tip']=='15'))){$texto.="</a>";}$texto.="
-									</div>
-								</div>";
-				}else{
-			        $texto.="<li id='".$gru."_".$i."_".$j."' class='$clase' style='background: ".$col_are."; height:200px; width:".$z."px;'>
-			        			<div id='foto_formulario' style='width: 100%;'>
-									<div id='foto' style='position:relative'>
-										<img title='".$ced_pro." -".$nom_pro."' src='".$archivo."' alt='Foto' onerror='this.src=&quot;img/sin_foto.jpg&quot;;' width='100%'  height='90%' />
-									</div>
-								</div>";
-				}				
-				$texto.="	<div id='nom_est'>$nom_pro1</div>";
-				$texto.="</li>
-						<li style='width: 2px;border: none;'> </li>";
-				$columna++;		
-				$j++;
-				if(($columna>$max_col)&&($j<=$obj_bd1->numregistros)){
-					$columna=1;
-					$fila++;
-					$texto.="
-					</ul>
-					<ul id='filas_mosaico'>
-						<li class='$clase' style='width: 30px; height:200px;'>$fila</li>";
-				}			
-			}
-			for($i=$columna;$i<=$max_col;$i++){
-				$texto.="<li id='".$gru."_".$i."_".$j."' class='$clase' style='background: ".$col_are."; height:200px; width:".$z."px;'>";
-				$texto.="</li>
-						<li style='width: 2px;border: none;'> </li>";
-			}
-			$texto.="
-			</ul>
-			<ul>
-				<li style='height: 2px;border: none;'>.</li>
-			</ul>";
-		}
-			
-		$texto .= "
-			<ul id='titulos_mapa'>
-				<li style='width: 100%; text-align: center; font-weight: bold; height: 30px;'></li>
-			</ul>";
-		
-		$texto .= "
-		</div>
-		";
-
-		return $texto;
-	}
-
-	function coordinacion_mosaicos_rotar_fotos_maestros(){
-		$cod_est=$_REQUEST['c'];
-		$directorio = 'img/fotos_'.$_SESSION['ie'].'/';
-		$directorio_min = 'img/fotos_'.$_SESSION['ie'].'/miniaturas/';
-		
-		$archivo_origen=$directorio.$cod_est.".JPG";
-		if(!file_exists($archivo_origen)){
-			$archivo_origen=$directorio.$cod_est.".jpg";
-			if(!file_exists($archivo_origen)){
-				$archivo_origen="";
-			}
-		}
-		if($archivo_origen!=""){
-			$Origen = imagecreatefromjpeg($archivo_origen);
-			$image_rotate = imagerotate($Origen, 90, 0);
-			imagejpeg($image_rotate, $archivo_origen,75);
-		}
-
-		$archivo_origen=$directorio_min.$cod_est.".JPG";
-		if(!file_exists($archivo_origen)){
-			$archivo_origen=$directorio_min.$cod_est.".jpg";
-			if(!file_exists($archivo_origen)){
-				$archivo_origen="";
-			}
-		}
-		if($archivo_origen!=""){
-			$Origen = imagecreatefromjpeg($archivo_origen);
-			$image_rotate = imagerotate($Origen, 90, 0);
-			imagejpeg($image_rotate, $archivo_origen,75);
-		}
-		/*return $texto;*/
-		$cp=$_REQUEST['cp'];
-		$obj_fun= new functions();
-		$pag=$obj_fun->encrypt("coordinacion_mosaicos_maestros");
-		print "<script>window.location='page.php?p=$pag&cp=$cp'</script>";
-	}
+	
 	function coordinacion_mosaicos_personal()
     {	
     	@session_start();

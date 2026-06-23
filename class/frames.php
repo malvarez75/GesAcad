@@ -5322,6 +5322,42 @@ class frames extends sources
 					$texto.=$obj_for->coordinacion_maestros_observaciones_guardar('coordinacion');
 				}
 				break;
+			case 'coordinacion_maestros_mosaicos':
+				if($nom=="")
+				{
+					$pag='index';
+					print "<script>window.location='page.php?p=".$obj_fun->encrypt($pag)."'</script>";
+				}
+				else
+				{
+					$obj_for = new registro_coordinacion();
+					$texto.=$obj_for->coordinacion_maestros_mosaicos('coordinacion');
+				}
+				break;
+			case 'coordinacion_maestros_mosaicos_rotar_fotos':
+				if($nom=="")
+				{
+					$pag='index';
+					print "<script>window.location='page.php?p=".$obj_fun->encrypt($pag)."'</script>";
+				}
+				else
+				{
+					$obj_for = new registro_coordinacion();
+					$texto.=$obj_for->coordinacion_maestros_mosaicos_rotar_fotos('coordinacion');
+				}
+				break;
+			case 'coordinacion_maestros_carpetas':
+				if($nom=="")
+				{
+					$pag='index';
+					print "<script>window.location='page.php?p=".$obj_fun->encrypt($pag)."'</script>";
+				}
+				else
+				{
+					$obj_for = new registro_coordinacion();
+					$texto.=$obj_for->coordinacion_maestros_mosaicos('coordinacion');
+				}
+				break;
 			case 'coordinacion_personal':
 				if($nom=="")
 				{
@@ -6475,30 +6511,6 @@ class frames extends sources
 				{
 					$obj_for = new registro_coordinacion();
 					$texto.=$obj_for->coordinacion_mosaicos_rotar_fotos('coordinacion');
-				}
-				break;
-			case 'coordinacion_mosaicos_maestros':
-				if($nom=="")
-				{
-					$pag='index';
-					print "<script>window.location='page.php?p=".$obj_fun->encrypt($pag)."'</script>";
-				}
-				else
-				{
-					$obj_for = new registro_coordinacion();
-					$texto.=$obj_for->coordinacion_mosaicos_maestros('coordinacion');
-				}
-				break;
-			case 'coordinacion_mosaicos_rotar_fotos_maestros':
-				if($nom=="")
-				{
-					$pag='index';
-					print "<script>window.location='page.php?p=".$obj_fun->encrypt($pag)."'</script>";
-				}
-				else
-				{
-					$obj_for = new registro_coordinacion();
-					$texto.=$obj_for->coordinacion_mosaicos_rotar_fotos_maestros('coordinacion');
 				}
 				break;
 			case 'coordinacion_mosaicos_personal':

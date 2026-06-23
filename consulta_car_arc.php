@@ -1,6 +1,7 @@
 <?php
 @session_start();
 $nom_usu=$_SESSION['nom_usu'];
+$ced_usu = $_SESSION['ced'];
 
 date_default_timezone_set("America/Bogota");
 $fec=date('Y-m-d H:i:s', time());
@@ -35,9 +36,9 @@ $obj_fun= new functions();
 
 if(isset($_FILES['file'])){
 	$total = count($_FILES['file']['name']);
-	for($i=0;$i<$total;$i++){
-		$nombre_archivo = $_FILES['file']['name'][$i];
-		$tmp = $_FILES['file']['tmp_name'][$i];
+	for($j=0;$j<$total;$j++){
+		$nombre_archivo = $_FILES['file']['name'][$j];
+		$tmp = $_FILES['file']['tmp_name'][$j];
 
 	 	$nombre_archivo = str_replace(
 		    ['á', 'é', 'í', 'ó', 'ú', 'ñ','Á', 'É', 'Í', 'Ó', 'Ú', 'Ñ', ' '],
@@ -62,12 +63,20 @@ if(isset($_FILES['file'])){
 		   	/* Upload file */
 		   	if(move_uploaded_file($tmp,$location)){
 
-		   		$obj_bd = new data();
+		   		$log = "[$fec, $nom_usu] codigo_documento =>".$codigo_documento.", titulo_documento =>".$titulo_documento.", version_documento =>".$version_documento."\n\n";
+    			file_put_contents($urlCarpeta.'/log_cargar_archivo.log', $log,FILE_APPEND);
 
-		   		$campos = "nom_arc, nom_car, cod, tit, ver, fec_apr, fec_rev, usu, fec_cre";
-				$valores = "'$nombre_archivo', '".$carpeta."/".$directorio."', '$codigo_documento', '$titulo_documento', '$version_documento', '$fecha_aprobacion_documento', '$fecha_revision_documento', '$nom_usu', '$fec'";
-				
-				$obj_bd->bd_insertar('m62t',$campos,$valores,"no");
+		   		$obj_bd = new data();
+		   		if(isset($_POST["titulo_documento"])){
+		   			if($titulo_documento!='undefined'){
+				   		$campos = "nom_arc, nom_car, cod, tit, ver, fec_apr, fec_rev, usu, fec_cre";
+						$valores = "'$nombre_archivo', '".$carpeta."/".$directorio."', '$codigo_documento', '$titulo_documento', '$version_documento', '$fecha_aprobacion_documento', '$fecha_revision_documento', '$nom_usu', '$fec'";
+						$obj_bd->bd_insertar('m62t',$campos,$valores,"no");
+					}
+				}
+
+				$log = "[$fec, $nom_usu] carpeta =>".$carpeta.", directorio =>".$directorio.", nombre_archivo =>".$nombre_archivo."\n\n";
+    			file_put_contents($urlCarpeta.'/log_cargar_archivo.log', $log,FILE_APPEND);
 
 				$msg_error = 1; 
 				$response['path'] = $location;
@@ -91,6 +100,76 @@ if(isset($_FILES['file'])){
 				}
 				$log.="\n\n";
 				file_put_contents($urlCarpeta.'/log_cargar_archivo.log', $log, FILE_APPEND);
+
+				$matrizCarpeta = explode("/",$carpeta);
+				if(isset($matrizCarpeta[2])){
+			        if($matrizCarpeta[2]=='procesos'){
+			            goto seguir;
+			        }else{
+					    switch ($matrizCarpeta[2]) {
+					        case 'administrativo':
+					            $tip='A';            
+					            break;
+					        case 'estudiantes':
+					            $tip='E';            
+					            break;
+					        case 'pedagogico':
+					            $tip='P';            
+					            break;
+					    }
+					}
+				    $num_doc='';
+				    $nom_car='';
+				    if(isset($matrizCarpeta[3])){
+				        if($matrizCarpeta[3]!=''){
+				            $num_doc=$matrizCarpeta[3];
+				            $i=4;
+				            while(isset($matrizCarpeta[$i])){
+				                if($matrizCarpeta[$i]!=''){
+				                    $nom_car .= $matrizCarpeta[$i]."/";
+				                }
+				                $i++;
+				            }
+				            $nom_car .= $directorio;            
+				        }else{
+				            if($directorio!=''){
+				                $num_doc.=$directorio;
+				            }
+				        }
+				    }else{
+				        if($directorio!=''){
+				            $num_doc = $directorio;
+				            $nom_car = $nueva_carpeta;
+				        }
+				    }
+				    if($num_doc!=''){
+				    	$nom_arc=$nombre_archivo;
+				        $est='1';
+				        $usu=$ced_usu;
+				        $fec_mov=date("Y-m-d H:i:s",time());
+
+				        $sql = "SELECT * FROM m64t WHERE num_doc='$num_doc' and nom_car='$nom_car' and nom_arc=''";
+						$obj_bd->bd_consultar($sql,"no");
+				    	if($obj_bd->numregistros>0){
+				    		$condicion = "num_doc='$num_doc' and nom_car='$nom_car'";
+				    		$valores = "nom_arc='$nom_arc', usu='$usu', fec_mov='$fec_mov'";
+				    		$obj_bd->bd_modificar_cond('m64t',$valores,$condicion);
+				    	}else{
+				    		$sql = "SELECT * FROM m64t WHERE num_doc='$num_doc' and nom_car='$nom_car' and nom_arc='$nom_arc' and est='0'";
+							$obj_bd->bd_consultar($sql,"no");
+					    	if($obj_bd->numregistros==0){
+						        $campos = "tip, num_doc, nom_car, nom_arc, est, usu, fec_mov";
+						        $valores = "'$tip', '$num_doc', '$nom_car', '$nom_arc', '$est', '$usu', '$fec_mov'";
+						        $obj_bd->bd_insertar('m64t',$campos,$valores);
+						    }else{
+						    	$condicion = "num_doc='$num_doc' and nom_car='$nom_car' and nom_arc='$nom_arc' and est='0'";
+					    		$valores = "est='1', usu='$usu', fec_mov='$fec_mov'";
+					    		$obj_bd->bd_modificar_cond('m64t',$valores,$condicion);
+						    }
+					    }
+					}
+					seguir:
+				}
 
 		   	}else{
 		   		$msg_error = 'No se pudo cargar el archivo';
